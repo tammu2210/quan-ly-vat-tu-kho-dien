@@ -1,5 +1,5 @@
 const app = document.getElementById('app');
-let token = null, user = null, siteId = null;
+let token = null, user = null, siteId = null, page = 'tongquan';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const ROLE = { quan_ly: 'Quản lý', thu_kho: 'Thủ kho', doi_truong: 'Đội trưởng' };
 const STATUS = { cho_duyet: 'Chờ duyệt', da_duyet: 'Đã duyệt', tu_choi: 'Từ chối', cho_nhan: 'Chờ nhận', da_xac_nhan: 'Đã nhận',
@@ -20,13 +20,25 @@ const form = (path, title, inner) => `<section><h2>${title}</h2><form data-path=
 const btn = (path, label) => `<button data-act="${path}">${label}</button>`;
 
 function login() {
-  app.innerHTML = `<h1>Quản lý vật tư điện</h1><section><form id="login">${field('taiKhoan', 'Tài khoản', 'text')}${field('matKhau', 'Mật khẩu', 'password')}<button>Đăng nhập</button></form><p id="msg"></p></section>`;
+  app.className = 'login';
+  app.innerHTML = `<section class="card"><div class="logo">⚡</div><h1>Quản lý vật tư điện</h1><p class="muted">Đăng nhập để tiếp tục</p><p id="msg" role="alert"></p><form id="login">${field('taiKhoan', 'Tài khoản', 'text')}${field('matKhau', 'Mật khẩu', 'password')}<button>Đăng nhập</button></form></section>`;
 }
+
+const PAGES = [
+  ['tongquan', 'Tổng quan', ['quan_ly', 'thu_kho', 'doi_truong']],
+  ['tonkho', 'Tồn kho', ['quan_ly', 'thu_kho', 'doi_truong']],
+  ['yeucau', 'Yêu cầu', ['quan_ly', 'thu_kho', 'doi_truong']],
+  ['kho', 'Nghiệp vụ kho', ['thu_kho']],
+  ['baocao', 'Báo cáo sử dụng', ['doi_truong']],
+  ['doisoat', 'Đối soát', ['quan_ly', 'thu_kho', 'doi_truong']],
+];
+const badge = (key, text) => `<span class="badge ${key}">${text || STATUS[key]}</span>`;
+const card = (title, body) => `<section class="card"><h2>${title}</h2>${body}</section>`;
 
 async function render() {
   const [stock, sites, requests] = await Promise.all([api('/stock'), api('/sites'), api('/requests')]);
   siteId = siteId || sites[0]?.id;
-  const rec = siteId ? await api(`/sites/${siteId}/reconcile`) : [];
+  const recs = await Promise.all(sites.map(s => api(`/sites/${s.id}/reconcile`).then(rows => ({ site: s, rows }))));
   const role = user.vai_tro;
   const mat = `<label>Vật tư<select name="vatTuId">${options(stock)}</select></label>`;
   const st = `<label>Công trình<select name="congTrinhId">${options(sites)}</select></label>`;
@@ -36,19 +48,37 @@ async function render() {
     if (role === 'doi_truong' && y.phieu_trang_thai === 'cho_nhan') return btn(`/slips/${y.phieu_id}/confirm`, 'Xác nhận nhận');
     return '';
   };
-  const over = y => y.trang_thai === 'cho_duyet' && y.dinh_muc != null && y.da_duyet + y.so_luong > y.dinh_muc ? ' <span class="warn">Vượt định mức</span>' : '';
-  app.innerHTML = `<header><h1>Quản lý vật tư điện</h1><span>${esc(user.ten)} (${ROLE[role]}) <button id="logout">Thoát</button></span></header><p id="msg" role="alert"></p>
-  <section><h2>Tồn kho</h2>${table(['Vật tư', 'Tồn', 'Đơn vị', ''], stock.map(m => [esc(m.ten), m.ton, esc(m.don_vi), m.sapHet ? '<span class="warn">Sắp hết</span>' : '']))}</section>
-  ${role === 'doi_truong' ? form('/requests', 'Lập yêu cầu vật tư', st + mat + field('soLuong', 'Số lượng')) : ''}
-  <section><h2>Yêu cầu vật tư</h2>${table(['Công trình', 'Vật tư', 'Số lượng', 'Trạng thái', 'Thao tác'],
-    requests.map(y => [esc(y.cong_trinh), esc(y.vat_tu), `${y.so_luong} ${esc(y.don_vi)}${over(y)}`, STATUS[y.phieu_trang_thai || y.trang_thai], action(y)]))}</section>
-  ${role === 'thu_kho' ? form('/import', 'Nhập kho', mat + field('soLuong', 'Số lượng')) + form('/return', 'Nhận hoàn trả', st + mat + field('soLuong', 'Số lượng'))
-    + form('/adjust', 'Phiếu điều chỉnh', mat + field('soLuong', 'Số lượng (+/−)') + field('ghiChu', 'Lý do', 'text')) : ''}
-  ${role === 'doi_truong' ? form('/usage', 'Báo cáo sử dụng', st + mat + field('daDung', 'Dùng thêm') + field('huHong', 'Hỏng thêm') + field('conLai', 'Đang còn tại công trình') + field('minhChung', 'Minh chứng hư hỏng', 'text')) : ''}
-  <section><h2>Đối soát hao hụt</h2><label>Công trình<select id="site">${options(sites)}</select></label>
-  ${table(['Vật tư', 'Đã xuất', 'Đã dùng', 'Hoàn trả', 'Hư hỏng', 'Còn lại', 'Chênh lệch', 'Kết quả'],
-    rec.map(x => [esc(x.vatTu), x.daXuat, x.daDung, x.hoanTra, x.huHong, x.conLai, `${x.chenhLech} ${esc(x.donVi)} (${x.tyLe}%)`,
-      `<span class="${x.trangThai === 'canh_bao' ? 'warn' : ''}">${STATUS[x.trangThai]}</span>`]))}</section>`;
+  const over = y => y.trang_thai === 'cho_duyet' && y.dinh_muc != null && y.da_duyet + y.so_luong > y.dinh_muc ? ' ' + badge('canh_bao', 'Vượt định mức') : '';
+  const stockTable = list => table(['Vật tư', 'Tồn', 'Đơn vị', 'Tình trạng'],
+    list.map(m => [esc(m.ten), m.ton, esc(m.don_vi), m.sapHet ? badge('canh_bao', 'Sắp hết') : badge('binh_thuong', 'Đủ hàng')]));
+  const requestTable = list => table(['Công trình', 'Vật tư', 'Số lượng', 'Trạng thái', 'Thao tác'],
+    list.map(y => [esc(y.cong_trinh), esc(y.vat_tu), `${y.so_luong} ${esc(y.don_vi)}${over(y)}`, badge(y.phieu_trang_thai || y.trang_thai), action(y)]));
+  const recTable = (list, withSite) => table([...(withSite ? ['Công trình'] : []), 'Vật tư', 'Đã xuất', 'Đã dùng', 'Hoàn trả', 'Hư hỏng', 'Còn lại', 'Chênh lệch', 'Kết quả'],
+    list.map(x => [...(withSite ? [esc(x.site)] : []), esc(x.vatTu), x.daXuat, x.daDung, x.hoanTra, x.huHong, x.conLai, `${x.chenhLech} ${esc(x.donVi)} (${x.tyLe}%)`, badge(x.trangThai)]));
+
+  const low = stock.filter(m => m.sapHet);
+  const pending = requests.filter(y => y.trang_thai === 'cho_duyet');
+  const todo = requests.filter(y => action(y));
+  const alerts = recs.flatMap(r => r.rows.filter(x => x.trangThai === 'canh_bao').map(x => ({ ...x, site: r.site.ten })));
+  const stat = (target, label, n, danger) => `<button class="stat ${danger && n ? 'danger' : ''}" data-page="${target}"><strong>${n}</strong><span>${label}</span></button>`;
+
+  const views = {
+    tongquan: () => `<div class="stats">${stat('tonkho', 'Vật tư sắp hết', low.length, true)}${stat('yeucau', 'Yêu cầu chờ duyệt', pending.length)}${stat('doisoat', 'Cảnh báo hao hụt', alerts.length, true)}${stat('tonkho', 'Loại vật tư', stock.length)}</div>
+      ${card('Việc cần bạn xử lý', todo.length ? requestTable(todo) : '<p class="muted">Không có yêu cầu nào đang chờ bạn.</p>')}
+      ${card('Cảnh báo hao hụt', alerts.length ? recTable(alerts, true) : '<p class="muted">Chưa có cảnh báo.</p>')}
+      ${card('Vật tư sắp hết', low.length ? stockTable(low) : '<p class="muted">Tất cả vật tư đều trên mức tối thiểu.</p>')}`,
+    tonkho: () => card('Tồn kho', stockTable(stock)),
+    yeucau: () => (role === 'doi_truong' ? form('/requests', 'Lập yêu cầu vật tư', st + mat + field('soLuong', 'Số lượng')) : '') + card('Danh sách yêu cầu', requestTable(requests)),
+    kho: () => form('/import', 'Nhập kho', mat + field('soLuong', 'Số lượng')) + form('/return', 'Nhận hoàn trả', st + mat + field('soLuong', 'Số lượng'))
+      + form('/adjust', 'Phiếu điều chỉnh', mat + field('soLuong', 'Số lượng (+/−)') + field('ghiChu', 'Lý do', 'text')),
+    baocao: () => form('/usage', 'Báo cáo sử dụng', st + mat + field('daDung', 'Dùng thêm') + field('huHong', 'Hỏng thêm') + field('conLai', 'Đang còn tại công trình') + field('minhChung', 'Minh chứng hư hỏng', 'text')),
+    doisoat: () => card('Đối soát hao hụt', `<label class="picker">Công trình<select id="site">${options(sites)}</select></label>${recTable(recs.find(r => r.site.id == siteId)?.rows || [], false)}`),
+  };
+  app.className = 'shell';
+  app.innerHTML = `<aside><div class="brand">⚡ Vật tư điện</div><nav>${PAGES.filter(p => p[2].includes(role))
+      .map(([key, label]) => `<button data-page="${key}" class="${key === page ? 'active' : ''}">${label}</button>`).join('')}</nav></aside>
+    <div class="content"><header><h1>${PAGES.find(p => p[0] === page)[1]}</h1><div class="who"><span>${esc(user.ten)}<small>${ROLE[role]}</small></span><button id="logout" class="ghost">Thoát</button></div></header>
+    <p id="msg" role="alert"></p>${views[page]()}</div>`;
   const sel = document.getElementById('site'); if (sel) sel.value = siteId;
 }
 const showError = e => { document.getElementById('msg').textContent = e.message; window.scrollTo(0, 0); };
@@ -63,7 +93,9 @@ app.addEventListener('submit', async e => {
   } catch (err) { showError(err); }
 });
 app.addEventListener('click', async e => {
-  if (e.target.id === 'logout') { token = user = siteId = null; return login(); }
+  if (e.target.id === 'logout') { token = user = siteId = null; page = 'tongquan'; return login(); }
+  const nav = e.target.closest('[data-page]');
+  if (nav) { page = nav.dataset.page; return render().catch(showError); }
   if (!e.target.dataset.act) return;
   try { await api(e.target.dataset.act, {}); await render(); } catch (err) { showError(err); }
 });
