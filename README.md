@@ -1,4 +1,4 @@
-# Theo dõi vật tư điện cho đội thi công
+# Theo dõi vật tư kho điện cho đội thi công
 
 ## Chạy
 Cần Node.js 22.13 trở lên, không cần cài thư viện.
