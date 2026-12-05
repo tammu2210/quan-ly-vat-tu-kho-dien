@@ -22,6 +22,8 @@ function openDb(file = ':memory:') {
   CREATE TABLE IF NOT EXISTS bao_cao(id INTEGER PRIMARY KEY, cong_trinh_id INTEGER NOT NULL REFERENCES cong_trinh(id),
     vat_tu_id INTEGER NOT NULL REFERENCES vat_tu(id), da_dung REAL NOT NULL, hu_hong REAL NOT NULL, con_lai REAL NOT NULL,
     minh_chung TEXT, xuat_luc_bao REAL NOT NULL, tra_luc_bao REAL NOT NULL, ngay TEXT DEFAULT CURRENT_TIMESTAMP);
+  CREATE TABLE IF NOT EXISTS kiem_ke(id INTEGER PRIMARY KEY, vat_tu_id INTEGER NOT NULL REFERENCES vat_tu(id), so_he_thong REAL NOT NULL,
+    so_thuc_te REAL NOT NULL, ghi_chu TEXT, nguoi_lap_id INTEGER NOT NULL, ngay TEXT DEFAULT CURRENT_TIMESTAMP);
   `);
   return db;
 }
