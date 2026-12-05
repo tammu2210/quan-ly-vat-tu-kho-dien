@@ -21,7 +21,7 @@ const btn = (path, label) => `<button data-act="${path}">${label}</button>`;
 
 function login() {
   app.className = 'login';
-  app.innerHTML = `<section class="card"><div class="logo">⚡</div><h1>Quản lý vật tư điện</h1><p class="muted">Đăng nhập để tiếp tục</p><p id="msg" role="alert"></p><form id="login">${field('taiKhoan', 'Tài khoản', 'text')}${field('matKhau', 'Mật khẩu', 'password')}<button>Đăng nhập</button></form></section>`;
+  app.innerHTML = `<section class="card"><div class="logo">⚡</div><h1>EWM</h1><p class="title">Quản lí vật tư kho điện</p><p class="muted">Electrical Warehouse Management</p><p id="msg" role="alert"></p><form id="login">${field('taiKhoan', 'Tài khoản', 'text')}${field('matKhau', 'Mật khẩu', 'password')}<button>Đăng nhập</button></form></section>`;
 }
 
 const PAGES = [
@@ -75,7 +75,7 @@ async function render() {
     doisoat: () => card('Đối soát hao hụt', `<label class="picker">Công trình<select id="site">${options(sites)}</select></label>${recTable(recs.find(r => r.site.id == siteId)?.rows || [], false)}`),
   };
   app.className = 'shell';
-  app.innerHTML = `<aside><div class="brand">⚡ Vật tư điện</div><nav>${PAGES.filter(p => p[2].includes(role))
+  app.innerHTML = `<aside><div class="brand">⚡ EWM<small>Quản lí vật tư kho điện</small></div><nav>${PAGES.filter(p => p[2].includes(role))
       .map(([key, label]) => `<button data-page="${key}" class="${key === page ? 'active' : ''}">${label}</button>`).join('')}</nav></aside>
     <div class="content"><header><h1>${PAGES.find(p => p[0] === page)[1]}</h1><div class="who"><span>${esc(user.ten)}<small>${ROLE[role]}</small></span><button id="logout" class="ghost">Thoát</button></div></header>
     <p id="msg" role="alert"></p>${views[page]()}</div>`;

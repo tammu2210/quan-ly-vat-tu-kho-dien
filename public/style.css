@@ -22,7 +22,8 @@ th{color:var(--muted);font-weight:600;white-space:nowrap}
 .login{min-height:100vh;display:grid;place-items:center;padding:16px}
 .login .card{width:min(380px,100%);padding:28px;text-align:center}
 .login form{display:grid;text-align:left}.login .muted{margin:6px 0}
-.logo{font-size:2.2rem}
+.logo{font-size:2.2rem}.login h1{font-size:2rem;color:var(--blue);letter-spacing:2px}.title{font-size:1.15rem;font-weight:700;margin:4px 0}
+.brand small{display:block;font-weight:400;font-size:.75rem;color:#c6d3ea;margin-top:4px}
 .shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
 aside{background:#10233f;color:#fff;padding:20px 12px}
 .brand{font-weight:700;padding:0 10px 20px}
