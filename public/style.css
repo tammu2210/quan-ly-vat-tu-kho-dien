@@ -44,3 +44,52 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;fl
 figure{margin:0;padding:10px;border:1px dashed #c9d1dd;border-radius:8px;text-align:center;width:190px;break-inside:avoid;font-size:.85rem}
 dialog{border:0;border-radius:12px;max-width:92vw}dialog img{display:block;max-width:80vw;max-height:70vh;margin-bottom:12px}
 @media print{aside,header,#msg,.card:not(:has(.qr-grid)),.qr-grid~*,[data-print]{display:none!important}.shell{display:block}.card{border:0}body{background:#fff}}
+
+/* Chủ đề vàng điện trên nền trắng */
+:root{--yellow:#ffc21a;--yellow-soft:#fff7db;--yellow-line:#f5dd8f;--amber-ink:#7a5200;--dark:#1f2430}
+body,.shell{background:#fff}
+button{background:var(--yellow);border-color:var(--yellow);color:var(--dark);font-weight:600}
+button:hover{filter:brightness(.96)}
+.ghost{background:#fff;color:var(--amber-ink);border-color:var(--yellow)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--yellow-line);outline-offset:1px}
+.card{border-color:var(--yellow-line);border-top:4px solid var(--yellow);box-shadow:0 2px 10px rgba(122,82,0,.06)}
+th{background:var(--yellow-soft);color:var(--amber-ink)}
+tr:hover td{background:#fffcf0}
+.login{background:linear-gradient(160deg,#fff 55%,var(--yellow-soft))}
+.login h1{color:var(--dark)}
+.login h1::after{content:"";display:block;width:56px;height:4px;margin:6px auto 0;border-radius:4px;background:var(--yellow)}
+aside{background:var(--yellow-soft);color:var(--dark);border-right:1px solid var(--yellow-line)}
+.brand small{color:var(--amber-ink)}
+nav button{background:transparent;border-color:transparent;color:var(--dark);font-weight:500}
+nav button:hover{background:#ffeeb5}
+nav button.active{background:var(--yellow);color:var(--dark);font-weight:700}
+.content>header{padding-bottom:12px;border-bottom:2px solid var(--yellow-line);margin-bottom:4px}
+.stat{background:#fff;color:var(--dark);border-color:var(--yellow-line);border-left:5px solid var(--yellow)}
+.stat.danger{background:#fff6f5;border-color:#f3b4ae;border-left-color:#d0372d}
+.badge.da_duyet{background:var(--yellow-soft);color:var(--amber-ink)}
+.badge.cho_duyet,.badge.cho_nhan,.badge.chua_bao_cao{background:#ffedd5;color:#9a3d06}
+@media print{.card{box-shadow:none;border:0}body{background:#fff}}
+
+/* Phối xanh và vàng */
+button{background:var(--blue);border-color:var(--blue);color:#fff}
+.ghost{background:#fff;color:var(--blue);border-color:var(--blue)}
+input:focus,select:focus,button:focus-visible{outline-color:#9dbcf5}
+.card{border-color:#dbe4f3}.card{border-top:4px solid var(--yellow)}
+th{background:#eaf1ff;color:#143f91}
+tr:hover td{background:#fffaea}
+h2{color:#143f91}
+.login{background:linear-gradient(160deg,#eaf1ff,#fff 50%,var(--yellow-soft))}
+.login h1{color:var(--blue)}
+aside{background:#10233f;color:#fff;border-right:4px solid var(--yellow)}
+.brand{color:var(--yellow)}.brand small{color:#c6d3ea}
+nav button{background:transparent;border-color:transparent;color:#dbe5f7}
+nav button:hover{background:#1b3560}
+nav button.active{background:var(--yellow);border-color:var(--yellow);color:#10233f}
+.content>header{border-bottom-color:var(--yellow)}
+.content>header h1{color:#10233f}
+.stat{background:#fff;color:var(--dark);border-color:#dbe4f3;border-left-color:var(--yellow)}
+.stat:hover{background:#fffaea}.stat strong{color:var(--blue)}
+.stat.danger{background:#fff6f5;border-color:#f3b4ae;border-left-color:#d0372d}.stat.danger strong{color:#a8221a}
+.badge.da_duyet{background:#e3edff;color:#1747a6}
+@media(max-width:720px){aside{border-right:0;border-bottom:4px solid var(--yellow)}}
+@media print{.card{border:0}}

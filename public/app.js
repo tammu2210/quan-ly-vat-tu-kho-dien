@@ -86,13 +86,15 @@ async function render() {
   const alerts = recs.flatMap(r => r.rows.filter(x => x.trangThai === 'canh_bao').map(x => ({ ...x, site: r.site.ten })));
   const stat = (target, label, n, danger) => `<button class="stat ${danger && n ? 'danger' : ''}" data-page="${target}"><strong>${n}</strong><span>${label}</span></button>`;
 
+  const quickSite = () => role === 'quan_ly' ? form('/sites', '➕ Thêm công trình mới', '<label>Tên công trình<input name="ten" required maxlength="100" placeholder="Ví dụ: Chung cư B"></label>'
+    + select('doiTruongId', 'Đội trưởng phụ trách', leaders) + input('nguong', 'Ngưỡng hao hụt (%)', 3, 'number')) : '';
   const views = {
-    tongquan: () => `<div class="stats">${stat('tonkho', 'Vật tư sắp hết', low.length, true)}${stat('yeucau', 'Yêu cầu chờ duyệt', pending.length)}${stat('doisoat', 'Cảnh báo hao hụt', alerts.length, true)}${stat('tonkho', 'Loại vật tư', stock.length)}</div>
+    tongquan: () => `${quickSite()}<div class="stats">${stat('tonkho', 'Vật tư sắp hết', low.length, true)}${stat('yeucau', 'Yêu cầu chờ duyệt', pending.length)}${stat('doisoat', 'Cảnh báo hao hụt', alerts.length, true)}${stat('tonkho', 'Loại vật tư', stock.length)}</div>
       ${card('Việc cần bạn xử lý', todo.length ? requestTable(todo) : '<p class="muted">Không có yêu cầu nào đang chờ bạn.</p>')}
       ${card('Cảnh báo hao hụt', alerts.length ? recTable(alerts, true) : '<p class="muted">Chưa có cảnh báo.</p>')}
       ${card('Vật tư sắp hết', low.length ? stockTable(low) : '<p class="muted">Tất cả vật tư đều trên mức tối thiểu.</p>')}`,
     tonkho: () => card('Tồn kho', stockTable(stock)),
-    yeucau: () => (role === 'doi_truong' ? form('/requests', 'Lập yêu cầu vật tư', st + mat + field('soLuong', 'Số lượng')) : '') + card('Danh sách yêu cầu', requestTable(requests)),
+    yeucau: () => quickSite() + (role === 'doi_truong' ? form('/requests', 'Lập yêu cầu vật tư', st + mat + field('soLuong', 'Số lượng')) : '') + card('Danh sách yêu cầu', requestTable(requests)),
     kho: () => form('/import', 'Nhập kho', mat + field('soLuong', 'Số lượng')) + form('/return', 'Nhận hoàn trả', st + mat + field('soLuong', 'Số lượng'))
       + form('/adjust', 'Phiếu điều chỉnh', mat + field('soLuong', 'Số lượng (+/−)') + field('ghiChu', 'Lý do', 'text')),
     baocao: () => form('/usage', 'Báo cáo sử dụng', st + mat + field('daDung', 'Dùng thêm') + field('huHong', 'Hỏng thêm') + field('conLai', 'Đang còn tại công trình') + '<label>Ảnh minh chứng (bắt buộc nếu có hỏng)<input name="anh" type="file" accept="image/jpeg,image/png"></label>') + reportTable() + '<dialog id="photo"><img alt="Ảnh minh chứng"><form method="dialog"><button>Đóng</button></form></dialog>',
